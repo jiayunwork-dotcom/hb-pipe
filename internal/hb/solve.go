@@ -38,6 +38,7 @@ func Solve(m *fluid.Model, diameter, flowRate float64, opts SolveOptions) (Resul
 	if err != nil {
 		return Result{}, err
 	}
+	sealSolvePipe(fmt.Sprintf("%.6g", tauW))
 	return Result{
 		TauW:          tauW,
 		CoreRadius:    coreRadius,
