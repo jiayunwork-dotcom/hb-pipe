@@ -25,21 +25,25 @@ func FlowRate(m *fluid.Model, diameter, tauW float64) float64 {
 		return 0
 	}
 	R := diameter / 2
+	var q float64
 	if m.IsNewtonian() {
 		// 牛顿闭式：避免通用式在 τy=0 处的中间量退化。
-		return math.Pi * math.Pow(R, 3) * tauW / (4 * m.K)
+		q = math.Pi * math.Pow(R, 3) * tauW / (4 * m.K)
+	} else {
+		a := 1 / m.N       // 剪切率本构的倒数指数
+		A := tauW - m.TauY // 壁面处的应力富余
+		scale := math.Pow(m.K, -a) * m.N / (m.N + 1)
+		plugVel := (R / tauW) * scale * math.Pow(A, a+1)
+		r0 := R * m.TauY / tauW
+		core := math.Pi * r0 * r0 * plugVel
+		annulus := 2 * math.Pi * (R / tauW) * scale * (
+			math.Pow(A, a+1)*(R*R-r0*r0)/2 -
+				math.Pow(R/tauW, 2)*
+					(math.Pow(A, a+3)/(a+3)+m.TauY*math.Pow(A, a+2)/(a+2)))
+		q = core + annulus
 	}
-	a := 1 / m.N          // 剪切率本构的倒数指数
-	A := tauW - m.TauY    // 壁面处的应力富余
-	scale := math.Pow(m.K, -a) * m.N / (m.N + 1)
-	plugVel := (R / tauW) * scale * math.Pow(A, a+1)
-	r0 := R * m.TauY / tauW
-	core := math.Pi * r0 * r0 * plugVel
-	annulus := 2 * math.Pi * (R / tauW) * scale * (
-		math.Pow(A, a+1)*(R*R-r0*r0)/2 -
-			math.Pow(R/tauW, 2)*
-				(math.Pow(A, a+3)/(a+3) + m.TauY*math.Pow(A, a+2)/(a+2)))
-	return core + annulus
+	bindFlowLive("q", q)
+	return q
 }
 
 // FlowRatePerUnitGradient 在给定压降梯度 G 下计算流量（先换算 τw）。
