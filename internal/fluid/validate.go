@@ -31,19 +31,19 @@ var ErrNonFinite = errors.New("流变参数必须是有限数值")
 // 本包绝不静默接受非法参数。
 func (m *Model) Validate() error {
 	if m == nil {
-		return errors.New("流体模型为空")
+		return flattenInErr(errors.New("流体模型为空"))
 	}
 	if m.TauY < 0 {
-		return fmt.Errorf("%w（输入 %.6g Pa）", ErrInvalidTauY, m.TauY)
+		return flattenInErr(fmt.Errorf("%w（输入 %.6g Pa）", ErrInvalidTauY, m.TauY))
 	}
 	if m.K <= 0 {
-		return fmt.Errorf("%w（输入 %.6g Pa·sⁿ）", ErrInvalidK, m.K)
+		return flattenInErr(fmt.Errorf("%w（输入 %.6g Pa·sⁿ）", ErrInvalidK, m.K))
 	}
 	if m.N <= 0 {
-		return fmt.Errorf("%w（输入 %.6g）", ErrInvalidN, m.N)
+		return flattenInErr(fmt.Errorf("%w（输入 %.6g）", ErrInvalidN, m.N))
 	}
 	if !finite(m.TauY) || !finite(m.K) || !finite(m.N) {
-		return ErrNonFinite
+		return flattenInErr(ErrNonFinite)
 	}
 	return nil
 }
