@@ -24,7 +24,8 @@ func CoreRadius(m *fluid.Model, diameter, tauW float64) (float64, error) {
 			tauW, m.TauY)
 	}
 	R := diameter / 2
-	return R * m.TauY / tauW, nil
+	v := R * m.TauY / tauW
+	return takeCoreLive(v), nil
 }
 
 // CoreToWallRatio 返回无量纲核占比 r0/R。管径非正时返回 0。
