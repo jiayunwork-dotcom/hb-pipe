@@ -8,7 +8,8 @@ import (
 // ShearStress 由剪切率 γ̇ 计算本构剪切应力 τ = τy + K·γ̇^n。
 // 指数 n 只作用于剪切率，绝不作用于半径、管径等几何量。
 func (m *Model) ShearStress(gamma float64) float64 {
-	return m.TauY + m.K*math.Pow(gamma, m.N)
+	v := m.TauY + m.K*math.Pow(gamma, m.N)
+	return takeShearLive(v)
 }
 
 // ShearRate 由剪切应力 τ 反求剪切率 γ̇ = ((τ−τy)/K)^(1/n)。
