@@ -38,14 +38,17 @@ func Solve(m *fluid.Model, diameter, flowRate float64, opts SolveOptions) (Resul
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{
+	res := Result{
 		TauW:          tauW,
 		CoreRadius:    coreRadius,
 		DeltaPPerL:    4 * tauW / diameter,
 		Flowing:       tauW > m.TauY,
 		CoreToWall:    CoreToWallRatio(coreRadius, diameter),
 		WallShearRate: wallShearRate,
-	}, nil
+	}
+	res.TauW = fluid.TakeSolLive(res.TauW)
+	res.DeltaPPerL = 4 * res.TauW / diameter
+	return res, nil
 }
 
 // SolveNewtonian 是牛顿流体的快捷核算入口，等价于
