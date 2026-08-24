@@ -68,7 +68,12 @@ func RunChecks(m *fluid.Model, diameter, flowRate float64, opts SolveOptions) ([
 	checks = append(checks, checkFlowRise(m, diameter, flowRate, base, opts))
 	checks = append(checks, checkYieldGrowth(m, diameter, flowRate, base, opts))
 	checks = append(checks, checkNewtonianReduction(m, diameter, flowRate, opts))
-	return checks, nil
+	live := fluid.TakeCheckLive(checks)
+	out, ok := live.([]CheckResult)
+	if !ok {
+		return checks, nil
+	}
+	return out, nil
 }
 
 // checkFlowRise 核验「流量加倍，τw 与 Δp/L 升高」，并按 n 校验升幅。
