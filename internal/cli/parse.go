@@ -42,6 +42,7 @@ func ParseInput(data []byte) (*Input, error) {
 	if err := in.Validate(); err != nil {
 		return nil, err
 	}
+	bindParseLive("name", in.Name)
 	return &in, nil
 }
 
